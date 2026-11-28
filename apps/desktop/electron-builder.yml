@@ -7,7 +7,7 @@ publish: null
 
 win:
   target: [{ target: nsis, arch: [x64] }]
-  artifactName: GlowPilot-Prospector-Setup-${version}.${ext}
+  artifactName: GlowPilot-Windows-${version}.${ext}
 nsis:
   oneClick: true          # doble clic y listo, sin asistente
   perMachine: false       # instala solo para el usuario: no pide permisos de administrador
@@ -17,5 +17,6 @@ nsis:
 mac:
   target: [{ target: dmg, arch: [arm64, x64] }]
   category: public.app-category.business
-  identity: null          # sin firma (decidido): el usuario hace clic derecho > Abrir la primera vez
-  artifactName: GlowPilot-Prospector-${version}-${arch}.${ext}
+  identity: null          # sin firma (decidido): la primera vez hay que pulsar Abrir igualmente (ver docs/guia-instalacion.md)
+  # El nombre lo pone el CI por arquitectura (GlowPilot-Mac-ChipApple / GlowPilot-Mac-Intel)
+  artifactName: GlowPilot-Mac-${arch}-${version}.${ext}

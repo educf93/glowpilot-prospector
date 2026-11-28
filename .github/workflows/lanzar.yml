@@ -41,7 +41,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # sin firma
-        run: npm run build && npx electron-builder --publish always           -c.publish.provider=github -c.publish.owner=${{ github.repository_owner }} -c.publish.repo=${{ github.event.repository.name }}
+        run: |
+          npm run build
+          PUB="--publish always -c.publish.provider=github -c.publish.owner=${{ github.repository_owner }} -c.publish.repo=${{ github.event.repository.name }}"
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            npx electron-builder --mac --arm64 $PUB "-c.mac.artifactName=GlowPilot-Mac-ChipApple-\${version}.\${ext}"
+            npx electron-builder --mac --x64   $PUB "-c.mac.artifactName=GlowPilot-Mac-Intel-\${version}.\${ext}"
+          else
+            npx electron-builder $PUB
+          fi
 
   # Solo cuando Windows y Mac han subido todo se publica; así la auto-actualización nunca ve una versión a medias.
   publicar:

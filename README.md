@@ -18,7 +18,7 @@ App de escritorio (ventana propia, sin navegador): `npm run desktop`. Guarda la 
 junto a la BD, con token y contraseñas cifrados (en la app de escritorio, con la clave del sistema). El `.env` sigue valiendo en desarrollo como
 valor de partida; lo guardado en Ajustes manda sobre él. Los ajustes de Instagram (webhook) siguen solo en `.env`.
 
-**Instalador**: `npm run instalador` genera `apps/desktop/release/GlowPilot-Prospector-Setup-<versión>.exe` (doble clic, instala solo para el usuario,
+**Instalador**: `npm run instalador` genera `apps/desktop/release/GlowPilot-Windows-<versión>.exe` (doble clic, instala solo para el usuario,
 sin permisos de administrador, crea acceso directo). Sin firma de código, Windows muestra "Windows protegió tu PC" → *Más información* → *Ejecutar de todos modos*.
 El `.dmg` de Mac se genera igual pero solo desde un Mac (o desde CI); sin firma, desde macOS Sequoia hay que abrirlo una vez y pulsar *Abrir igualmente* en
 Ajustes del Sistema → Privacidad y seguridad (el clic derecho → Abrir ya no vale). Guía para la usuaria final: [`docs/guia-instalacion.md`](docs/guia-instalacion.md).

@@ -9,9 +9,9 @@ Entra en **https://github.com/educf93/glowpilot-prospector/releases/latest** y, 
 
 | Tu ordenador | Archivo |
 |---|---|
-| **Windows** | `GlowPilot-Prospector-Setup-….exe` |
-| **Mac con chip Apple** (M1, M2, M3, M4…) | `GlowPilot-Prospector-….-arm64.dmg` |
-| **Mac Intel** (más antiguo) | `GlowPilot-Prospector-….-x64.dmg` |
+| **Windows** | `GlowPilot-Windows-….exe` |
+| **Mac con chip Apple** (M1, M2, M3, M4…) | `GlowPilot-Mac-ChipApple-….dmg` |
+| **Mac Intel** (más antiguo) | `GlowPilot-Mac-Intel-….dmg` |
 
 ¿No sabes qué Mac tienes? Menú  → *Acerca de este Mac*: si pone "Chip Apple …" es el primero; si pone "Intel", el segundo.
 
