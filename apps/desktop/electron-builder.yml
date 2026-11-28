@@ -1,0 +1,21 @@
+appId: es.glowpilot.prospector
+productName: GlowPilot Prospector
+directories: { output: release, buildResources: build }
+# Todo el código y la web van dentro de dist/main.mjs y dist/web (esbuild): no hace falta node_modules.
+files: [dist/**/*, package.json]
+publish: null
+
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  artifactName: GlowPilot-Prospector-Setup-${version}.${ext}
+nsis:
+  oneClick: true          # doble clic y listo, sin asistente
+  perMachine: false       # instala solo para el usuario: no pide permisos de administrador
+  createDesktopShortcut: true
+  deleteAppDataOnUninstall: false   # al desinstalar se conserva el seguimiento (CRM)
+
+mac:
+  target: [{ target: dmg, arch: [arm64, x64] }]
+  category: public.app-category.business
+  identity: null          # sin firma (decidido): el usuario hace clic derecho > Abrir la primera vez
+  artifactName: GlowPilot-Prospector-${version}-${arch}.${ext}

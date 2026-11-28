@@ -1,0 +1,52 @@
+# Publica los instaladores (Windows .exe, Mac .dmg) al subir una etiqueta: git tag v0.2.0 && git push --tags
+# El repositorio es la carpeta prospector/ (no la carpeta padre, que tiene leads y correos).
+name: Lanzar versión
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # crear la Release y subir los archivos
+
+jobs:
+  # Se crea la Release una sola vez: si cada sistema la creara por su cuenta saldrían dos borradores partidos.
+  crear:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+
+  instaladores:
+    needs: crear
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # La versión del instalador sale de la etiqueta (v0.2.0 -> 0.2.0)
+      - name: Versión desde la etiqueta
+        shell: bash
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version -w glowpilot
+      - name: Compilar y publicar
+        shell: bash
+        working-directory: apps/desktop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # sin firma
+        run: npm run build && npx electron-builder --publish always           -c.publish.provider=github -c.publish.owner=${{ github.repository_owner }} -c.publish.repo=${{ github.event.repository.name }}
+
+  # Solo cuando Windows y Mac han subido todo se publica; así la auto-actualización nunca ve una versión a medias.
+  publicar:
+    needs: instaladores
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release edit "$GITHUB_REF_NAME" --draft=false --repo "$GITHUB_REPOSITORY"
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }

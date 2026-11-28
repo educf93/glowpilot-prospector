@@ -1,0 +1,21 @@
+{
+  "name": "@glowpilot/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
+    "start": "tsx --env-file-if-exists=../../.env src/server.ts"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@glowpilot/core": "^0.1.0",
+    "apify-client": "^2.25.0",
+    "fastify": "^5.12.5",
+    "imapflow": "^2.2.1",
+    "nodemailer": "^10.0.13"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^8.0.2"
+  }
+}

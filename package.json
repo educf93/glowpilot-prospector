@@ -1,0 +1,22 @@
+{
+  "name": "glowpilot-prospector",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm run dev -w @glowpilot/api\" \"npm run dev -w @glowpilot/web\"",
+    "build": "npm run build -w @glowpilot/web",
+    "desktop": "npm start -w glowpilot",
+    "instalador": "npm run dist -w glowpilot",
+    "test": "npm test -w @glowpilot/core",
+    "typecheck": "tsc -p packages/core && tsc -p apps/api && tsc -p apps/web && tsc -p apps/desktop"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "concurrently": "^10.0.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
