@@ -14,7 +14,7 @@ jobs:
   crear:
     runs-on: ubuntu-latest
     steps:
-      - run: gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes --notes "Instalación paso a paso: https://github.com/$GITHUB_REPOSITORY/blob/main/docs/guia-instalacion.md"
         env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
 
   instaladores:

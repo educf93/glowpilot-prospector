@@ -19,8 +19,10 @@ junto a la BD, con token y contraseñas cifrados (en la app de escritorio, con l
 valor de partida; lo guardado en Ajustes manda sobre él. Los ajustes de Instagram (webhook) siguen solo en `.env`.
 
 **Instalador**: `npm run instalador` genera `apps/desktop/release/GlowPilot-Prospector-Setup-<versión>.exe` (doble clic, instala solo para el usuario,
-sin permisos de administrador, crea acceso directo). Sin firma de código: Windows muestra "Windows protegió tu PC" → *Más información* → *Ejecutar de todos modos*.
-El `.dmg` de Mac se genera igual pero solo desde un Mac (o desde CI); sin firma, la primera vez: clic derecho → *Abrir*. El icono es provisional (`apps/desktop/build/icon.png`).
+sin permisos de administrador, crea acceso directo). Sin firma de código, Windows muestra "Windows protegió tu PC" → *Más información* → *Ejecutar de todos modos*.
+El `.dmg` de Mac se genera igual pero solo desde un Mac (o desde CI); sin firma, desde macOS Sequoia hay que abrirlo una vez y pulsar *Abrir igualmente* en
+Ajustes del Sistema → Privacidad y seguridad (el clic derecho → Abrir ya no vale). Guía para la usuaria final: [`docs/guia-instalacion.md`](docs/guia-instalacion.md).
+El icono es provisional (`apps/desktop/build/icon.png`).
 
 **Publicar una versión** (`.github/workflows/lanzar.yml`): `git tag v0.2.0 && git push --tags`. GitHub Actions compila en Windows y Mac, pasa `typecheck` y
 tests, y sube los instaladores a la Release de esa etiqueta. La versión sale de la etiqueta. El repositorio tiene que ser `prospector/` (no la carpeta padre,
