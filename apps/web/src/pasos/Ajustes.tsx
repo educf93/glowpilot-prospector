@@ -7,6 +7,10 @@ const APIFY: Texto[] = [
   { clave: 'apifyToken', etiqueta: 'Token de Apify', ayuda: 'Hace falta para buscar negocios.', tipo: 'password' },
   { clave: 'presupuesto', etiqueta: 'Presupuesto mensual (USD)', ayuda: 'Si una búsqueda lo supera, no se lanza.', tipo: 'number' },
 ];
+const TWENTY: Texto[] = [
+  { clave: 'twentyUrl', etiqueta: 'URL de Twenty', ayuda: 'Ej.: http://localhost:3000' },
+  { clave: 'twentyToken', etiqueta: 'Clave de API de Twenty', ayuda: 'Twenty → Ajustes → API y webhooks. Vacía = no se sincroniza.', tipo: 'password' },
+];
 const SALIDA: Texto[] = [
   { clave: 'smtpHost', etiqueta: 'Servidor (SMTP)' },
   { clave: 'smtpPuerto', etiqueta: 'Puerto', tipo: 'number' },
@@ -34,8 +38,6 @@ export function Ajustes({ onGuardado }: { onGuardado: () => void }) {
   const envioActivo = valor('envioActivo') === 'true';
 
   const guardar = async () => {
-    if (cambios.envioActivo === 'true' && datos.valores.envioActivo !== 'true' &&
-      !window.confirm('Con el envío ACTIVO los correos salen de verdad a los negocios. ¿Los textos están aprobados por marketing?')) return;
     try {
       await api.guardarAjustes(cambios);
       setAviso({ texto: 'Guardado.' });
@@ -68,6 +70,13 @@ export function Ajustes({ onGuardado }: { onGuardado: () => void }) {
       <h3>Búsqueda (Apify)</h3>
       {APIFY.map(campo)}
 
+      <h3>CRM (Twenty)</h3>
+      {TWENTY.map(campo)}
+      <div className="fila">
+        <button type="button" className="secundario" onClick={() => api.probarTwenty().then(() => setAviso({ texto: 'Conexión con Twenty correcta (guarda antes si has cambiado algo).' })).catch(e => setAviso({ texto: (e as Error).message, error: true }))}>Probar conexión</button>
+        <button type="button" className="secundario" onClick={() => api.sincronizarTwenty().then(r => setAviso({ texto: `Sincronizados ${r.ok} de ${r.total} contactos.${r.errores.length ? ' ' + r.errores[0] : ''}`, error: r.ok < r.total })).catch(e => setAviso({ texto: (e as Error).message, error: true }))}>Sincronizar contactos existentes</button>
+      </div>
+
       <h3>Correo de salida</h3>
       {SALIDA.map(campo)}
 
@@ -80,7 +89,7 @@ export function Ajustes({ onGuardado }: { onGuardado: () => void }) {
         Envío real activado
       </label>
       <p className={envioActivo ? 'error-texto' : 'tenue'}>
-        {envioActivo ? 'Los correos saldrán de verdad.' : 'Desactivado: "Enviar" solo simula y lo apunta en Seguimiento.'} No lo actives hasta que marketing apruebe los textos.
+        {envioActivo ? 'Los correos saldrán de verdad.' : 'Desactivado: "Enviar" solo simula y lo apunta en Seguimiento.'}
       </p>
 
       {aviso && <div className={`caja ${aviso.error ? 'error' : ''}`}>{aviso.texto}</div>}

@@ -39,6 +39,10 @@ export function App() {
         </nav>
         {estado && (
           <div className="estado">
+            <button className={estado.desarrollo ? 'secundario' : ''} title="Alternar entre producción (Apify) y desarrollo (locales guardados, sin coste)"
+              onClick={() => api.guardarAjustes({ modoApp: estado.desarrollo ? 'produccion' : 'desarrollo' }).then(refrescarEstado)}>
+              Modo: {estado.desarrollo ? 'desarrollo' : 'producción'}
+            </button>
             <span className={`chip ${estado.modo === 'demo' ? 'aviso' : ''}`}>{estado.modo === 'demo' ? 'Sin token de Apify: no se puede buscar' : 'Apify conectado'}</span>
             <span className={`chip ${estado.envioActivo ? 'peligro' : 'aviso'}`}>{estado.envioActivo ? 'Envío ACTIVO' : 'Envío simulado'}</span>
             <span className="chip">Apify este mes: {estado.gastoMesUsd.toFixed(2)} / {estado.presupuestoMensualUsd} $</span>

@@ -7,7 +7,7 @@ Dibujas un círculo en el mapa, la app busca peluquerías, barberías, estética
 
 ```bash
 npm install
-cp .env.example .env   # opcional: sin .env arranca con envío simulado; el token de Apify se pone en Ajustes
+cp .env.example .env   # opcional: sin .env arranca con envío real (ENVIO_ACTIVO=false lo simula); el token de Apify se pone en Ajustes
 npm run dev            # API en :3001, web en http://localhost:5173
 ```
 

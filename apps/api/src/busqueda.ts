@@ -71,6 +71,13 @@ export async function buscar(p: PeticionBusqueda): Promise<{ resultados: Resulta
   const excluidos = crm.excluidos();
   const dentro = (l: Lugar) => l.lat != null && distanciaKm(p.zona.centro, l) <= p.zona.radioKm && !excluidos.has(l.placeId);
 
+  const canales = p.canales?.length ? p.canales : undefined;
+  const conCanal = (rs: Resultado[]) => (canales ? rs.filter(r => r.evaluacion.canales.some(c => canales.includes(c))) : rs);
+
+  if (config.desarrollo) {
+    const lugares = crm.lugaresGuardados().filter(dentro);
+    return { resultados: conCanal(ordenar(lugares.map(l => ({ lugar: l, evaluacion: evaluar(l) })))), costeUsd: 0, modo: 'desarrollo' };
+  }
   if (modo() === 'demo') throw new ErrorSinToken('Para buscar hace falta el token de Apify: ponlo en la pestaña Ajustes.');
 
   const estimado = estimarCoste(p);
@@ -103,9 +110,9 @@ export async function buscar(p: PeticionBusqueda): Promise<{ resultados: Resulta
   const lugares = items.map(aLugar).filter(l => !vistos.has(l.placeId) && vistos.add(l.placeId) && dentro(l));
 
   // Nivel 1b: bio de Instagram solo de los que ya pasan el nivel 1.
-  if (p.revisarInstagram) coste += await revisarInstagram(client, lugares.filter(l => evaluar(l).califica));
+  if (p.revisarInstagram && (!canales || canales.includes('instagram'))) coste += await revisarInstagram(client, lugares.filter(l => evaluar(l).califica));
 
   apuntarGasto(coste, `búsqueda ${p.nichos.join(', ')} r=${p.zona.radioKm}km`);
   crm.guardarLugares(lugares);
-  return { resultados: ordenar(lugares.map(l => ({ lugar: l, evaluacion: evaluar(l) }))), costeUsd: Math.round(coste * 1000) / 1000, modo: 'real' };
+  return { resultados: conCanal(ordenar(lugares.map(l => ({ lugar: l, evaluacion: evaluar(l) })))), costeUsd: Math.round(coste * 1000) / 1000, modo: 'real' };
 }

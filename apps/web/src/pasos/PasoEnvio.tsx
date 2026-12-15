@@ -66,7 +66,7 @@ export function PasoEnvio({ envios, estado, resultado, onResultado }: Props) {
       <p>{correos} correos y {dms} mensajes de Instagram listos.</p>
       {!estado?.envioActivo && (
         <div className="caja aviso">
-          El envío está <b>desactivado</b> (pendiente de aprobación de marketing). Al pulsar "Enviar" se simula: queda registrado en el
+          El envío está <b>desactivado</b> en Ajustes. Al pulsar "Enviar" se simula: queda registrado en el
           seguimiento, pero no sale nada.
         </div>
       )}

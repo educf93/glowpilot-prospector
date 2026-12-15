@@ -7,7 +7,7 @@ async function pedir<T>(url: string, body?: unknown, method = 'POST'): Promise<T
   return datos as T;
 }
 
-export interface Estado { modo: 'demo' | 'real'; envioActivo: boolean; smtpConfigurado: boolean; gastoMesUsd: number; presupuestoMensualUsd: number }
+export interface Estado { modo: 'demo' | 'real'; desarrollo: boolean; envioActivo: boolean; smtpConfigurado: boolean; gastoMesUsd: number; presupuestoMensualUsd: number }
 export interface Estimacion { lugares: number; maps: number; instagram: number; total: number; modo: string }
 export interface Busqueda extends ParametrosBusqueda { zona: Zona }
 export interface FichaBorradores { placeId: string; nombre: string; telefono?: string; opciones: Borrador[]; sinAngulo: boolean }
@@ -28,5 +28,7 @@ export const api = {
   crm: () => pedir<{ contactos: ContactoCrm[]; sinAsignar: ActividadCrm[]; etapas: Etapa[] }>('/api/crm'),
   cambiarEtapa: (placeId: string, etapa: Etapa) => pedir(`/api/crm/${encodeURIComponent(placeId)}/etapa`, { etapa }),
   actividad: (placeId: string, a: { tipo: string; canal?: string; detalle?: string }) => pedir(`/api/crm/${encodeURIComponent(placeId)}/actividad`, a),
+  probarTwenty: () => pedir<{ ok: true }>('/api/twenty/probar', {}),
+  sincronizarTwenty: () => pedir<{ total: number; ok: number; errores: string[] }>('/api/twenty/sincronizar', {}),
   revisarBuzon: () => pedir<{ revisados: number; enlazados: number }>('/api/crm/revisar-buzon', {}),
 };

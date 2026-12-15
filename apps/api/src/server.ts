@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { borrador, ETAPAS, estimarCoste, type Borrador, type Etapa, type Lugar } from '@glowpilot/core';
+import { probarTwenty, sincronizarTodo, twentyListo } from './twenty.ts';
 import { buscar, ErrorPresupuesto, ErrorSinToken, type PeticionBusqueda } from './busqueda.ts';
 import { CAMPOS, cargarAjustes, config, ErrorAjustes, guardarAjustes, modo, SECRETOS, valoresActuales, type Campo } from './config.ts';
 import { crm, type Actividad } from './crm.ts';
@@ -39,13 +40,14 @@ function validarBusqueda(b: Partial<PeticionBusqueda>): string | undefined {
 
 app.get('/api/estado', async () => ({
   modo: modo(),
+  desarrollo: config.desarrollo,
   envioActivo: config.envioActivo,
   smtpConfigurado: !!config.smtp.host,
   gastoMesUsd: gastoDelMes(),
   presupuestoMensualUsd: config.presupuestoMensualUsd,
 }));
 
-app.post<{ Body: PeticionBusqueda }>('/api/estimar', async req => ({ ...estimarCoste(req.body), modo: modo() }));
+app.post<{ Body: PeticionBusqueda }>('/api/estimar', async req => ({ ...estimarCoste(req.body), ...(config.desarrollo ? { maps: 0, instagram: 0, total: 0 } : {}), modo: config.desarrollo ? 'desarrollo' : modo() }));
 
 app.post<{ Body: PeticionBusqueda }>('/api/buscar', async (req, reply) => {
   const error = validarBusqueda(req.body);
@@ -102,6 +104,13 @@ app.put<{ Body: Partial<Record<Campo, string | null>> }>('/api/ajustes', async (
   revisarBuzon().catch(() => {});
   return { ok: true };
 });
+
+app.post('/api/twenty/probar', async (_req, reply) => {
+  if (!twentyListo()) return reply.code(400).send({ error: 'Falta la URL o la clave de API de Twenty (Ajustes).' });
+  try { return await probarTwenty(); } catch (e) { return reply.code(502).send({ error: (e as Error).message }); }
+});
+app.post('/api/twenty/sincronizar', async (_req, reply) =>
+  twentyListo() ? sincronizarTodo() : reply.code(400).send({ error: 'Falta la URL o la clave de API de Twenty (Ajustes).' }));
 
 app.post('/api/crm/revisar-buzon', async () => revisarBuzon());
 

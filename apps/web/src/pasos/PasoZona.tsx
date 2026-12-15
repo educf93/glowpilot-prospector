@@ -9,7 +9,7 @@ const ALICANTE: [number, number] = [38.3652, -0.4235]; // centro inicial del map
 export const COLOR_GRADO: Record<string, string> = { A: '#1E7A52', B: '#B26B00', C: '#6B6480' };
 
 export const busquedaInicial: Omit<Busqueda, 'zona'> & { zona?: Zona } = {
-  nichos: [...NICHOS], maxPorNicho: 25, revisarInstagram: true, buscarCorreos: false,
+  nichos: [...NICHOS], maxPorNicho: 25, revisarInstagram: true, buscarCorreos: false, canales: ['correo', 'instagram'],
 };
 
 /** Arrastrar sobre el mapa: donde pulsas es el centro, lo que arrastras es el radio. */
@@ -94,6 +94,15 @@ export function PasoZona({ busqueda, onBusqueda, resultados, onResultados }: Pro
           </label>
         ))}
 
+        <h3>Redes para contactar</h3>
+        {([['correo', 'Correo'], ['instagram', 'Instagram']] as const).map(([c, t]) => (
+          <label key={c} className="fila">
+            <input type="checkbox" checked={busqueda.canales!.includes(c)}
+              onChange={e => set({ canales: e.target.checked ? [...busqueda.canales!, c] : busqueda.canales!.filter(x => x !== c) })} />
+            {t}
+          </label>
+        ))}
+
         <h3>Opciones</h3>
         <label className="fila">Resultados por nicho
           <input type="number" min={1} max={100} value={busqueda.maxPorNicho} onChange={e => set({ maxPorNicho: Math.max(1, Math.min(100, Number(e.target.value))) })} />
@@ -105,13 +114,15 @@ export function PasoZona({ busqueda, onBusqueda, resultados, onResultados }: Pro
 
         {estimacion && (
           <div className="caja">
-            {estimacion.modo === 'demo'
+            {estimacion.modo === 'desarrollo'
+              ? <>Modo desarrollo: solo locales ya guardados, sin llamar a Apify (0 $).</>
+              : estimacion.modo === 'demo'
               ? <>Falta el token de Apify: ponlo en la pestaña <b>Ajustes</b> para poder buscar.</>
               : <>Hasta {estimacion.lugares} locales. Coste máximo estimado: <b>{estimacion.total.toFixed(2)} $</b> (Maps {estimacion.maps} $ + Instagram {estimacion.instagram} $).</>}
           </div>
         )}
         {error && <div className="caja error">{error}</div>}
-        <button disabled={!busqueda.zona || !busqueda.nichos.length || cargando} onClick={lanzar}>
+        <button disabled={!busqueda.zona || !busqueda.nichos.length || !busqueda.canales!.length || cargando} onClick={lanzar}>
           {cargando ? 'Buscando… (puede tardar unos minutos)' : 'Buscar en esta zona'}
         </button>
       </aside>

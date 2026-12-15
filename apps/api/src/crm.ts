@@ -2,6 +2,7 @@
 // detrás de esta interfaz. Cuando se elija, se escribe otro objeto que la cumpla y se cambia `crm` abajo.
 import type { Canal, Etapa, Lugar } from '@glowpilot/core';
 import { ahora, db } from './db.ts';
+import { empujar } from './twenty.ts';
 
 export interface Actividad {
   placeId: string;
@@ -13,6 +14,8 @@ export interface Actividad {
 
 export interface Crm {
   guardarLugares(lugares: Lugar[]): void;
+  /** Todos los locales guardados en búsquedas anteriores. */
+  lugaresGuardados(): Lugar[];
   registrar(a: Actividad): void;
   cambiarEtapa(placeId: string, etapa: Etapa): void;
   /** placeIds que no deben volver a salir en una búsqueda: ya contactados o en no-contactar. */
@@ -27,6 +30,9 @@ const crmLocal: Crm = {
     const st = db.prepare(`INSERT INTO lugares (place_id, datos, actualizado) VALUES (?, ?, ?)
       ON CONFLICT(place_id) DO UPDATE SET datos = excluded.datos, actualizado = excluded.actualizado`);
     for (const l of lugares) st.run(l.placeId, JSON.stringify(l), ahora());
+  },
+  lugaresGuardados() {
+    return (db.prepare(`SELECT datos FROM lugares`).all() as { datos: string }[]).map(r => JSON.parse(r.datos) as Lugar);
   },
   registrar(a) {
     db.prepare(`INSERT INTO actividades (place_id, tipo, canal, detalle, message_id, fecha) VALUES (?, ?, ?, ?, ?, ?)`)
@@ -65,4 +71,9 @@ const crmLocal: Crm = {
   },
 };
 
-export const crm: Crm = crmLocal;
+// Cada cambio se refleja también en Twenty (si está configurado), sin esperar ni romper nada si falla.
+export const crm: Crm = {
+  ...crmLocal,
+  registrar(a) { crmLocal.registrar.call(crmLocal, a); empujar(a.placeId, a); },
+  cambiarEtapa(placeId, etapa) { crmLocal.cambiarEtapa(placeId, etapa); empujar(placeId, { tipo: 'etapa' }); },
+};
